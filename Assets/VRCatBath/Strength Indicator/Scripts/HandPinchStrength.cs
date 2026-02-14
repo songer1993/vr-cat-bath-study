@@ -1,0 +1,141 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Dexmo.Unity.Interaction;
+using Dexmo.Unity.Model;
+using UnityEngine.Events;
+using Dexmo.Unity;
+using MalbersAnimations.Events;
+using VRCatBath.UI;
+
+
+namespace VRCatBath.Interaction
+{
+    public class HandPinchStrength : MonoBehaviour
+    {
+        [SerializeField] protected UnityHandModel hand = null;
+        [SerializeField] protected StrengthBar strengthBar;
+        [SerializeField] protected float pinchStrength = 0f;
+        [SerializeField] protected float stepSize = 0.05f;
+        [SerializeField] protected FloatEvent onPinchStrengthChange = new FloatEvent();
+
+        protected float lastPinchStrength = 0f;
+
+        public UnityHandModel Hand
+        {
+            get { return hand; }
+            set { hand = value; }
+        }
+        public float PinchStrength
+        {
+            get
+            {
+                return pinchStrength;
+            }
+        }
+
+        public FloatEvent OnPinchStrengthChange
+        {
+            get
+            {
+                return onPinchStrengthChange;
+            }
+        }
+
+
+        public StrengthBar ConnectedStrengthBar{
+            get{
+                return strengthBar;
+            }
+        }
+        
+        protected void Start()
+        {
+            if (hand == null)
+            {
+                hand = GetComponent<UnityHandModel>();
+            }
+        }
+
+
+        protected void Update()
+        {
+            if (hand != null)
+            {
+                pinchStrength = RoundDownToNearest(CalculatePinchStrength(hand), stepSize);
+                if (pinchStrength != lastPinchStrength)
+                {
+                    onPinchStrengthChange.Invoke(pinchStrength);
+                }
+                lastPinchStrength = pinchStrength;
+            }
+        }
+
+
+        protected float CalculatePinchStrength(UnityHandModel handModel)
+        {
+            JointData[] thumbJointDatas = DexmoManager.Instance.DexmoDataReader.GetDexmoDeviceFingerData(handModel.Handedness, FingerType.THUMB).JointDatas;
+            JointData[] indexJointDatas = DexmoManager.Instance.DexmoDataReader.GetDexmoDeviceFingerData(handModel.Handedness, FingerType.INDEX).JointDatas;
+            int numJoints = 0;
+            float bendSum = 0f;
+            foreach(JointData jd in thumbJointDatas)
+            {
+                bendSum += jd.BendValue;
+                numJoints++;
+            }
+
+            foreach(JointData jd in indexJointDatas)
+            {
+                bendSum += jd.BendValue;
+                numJoints++;
+            }
+
+            float bendAverage = bendSum / numJoints;
+
+
+            return bendAverage;
+
+        }
+
+        protected float RoundUpToNearest(float passednumber, float roundto)
+        {
+            // 105.5 up to nearest 1 = 106
+            // 105.5 up to nearest 10 = 110
+            // 105.5 up to nearest 7 = 112
+            // 105.5 up to nearest 100 = 200
+            // 105.5 up to nearest 0.2 = 105.6
+            // 105.5 up to nearest 0.3 = 105.6
+
+            //if no rounto then just pass original number back
+            if (roundto == 0)
+            {
+                return passednumber;
+            }
+            else
+            {
+                return Mathf.Ceil(passednumber / roundto) * roundto;
+            }
+        }
+
+        protected float RoundDownToNearest(float passednumber, float roundto)
+        {
+            // 105.5 down to nearest 1 = 105
+            // 105.5 down to nearest 10 = 100
+            // 105.5 down to nearest 7 = 105
+            // 105.5 down to nearest 100 = 100
+            // 105.5 down to nearest 0.2 = 105.4
+            // 105.5 down to nearest 0.3 = 105.3
+
+            //if no rounto then just pass original number back
+            if (roundto == 0)
+            {
+                return passednumber;
+            }
+            else
+            {
+                return Mathf.Floor(passednumber / roundto) * roundto;
+            }
+        }
+    }
+
+}

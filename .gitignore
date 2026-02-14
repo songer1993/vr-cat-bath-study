@@ -1,0 +1,48 @@
+# ===== Unity Standard Exclusions =====
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+
+# IDE
+.vs/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vscode/
+
+# macOS
+.DS_Store
+Thumbs.db
+
+# Package Manager
+Packages/packages-lock.json
+
+# ===== Data & Captures (not tracked) =====
+/Captures/
+
+# ===== Third-Party StreamingAssets =====
+Assets/StreamingAssets/
+
+# ===== Third-Party Asset Store Packages =====
+Assets/_MK/
+Assets/Dexmo/
+Assets/Evereal/
+Assets/Malbers Animations/
+Assets/Oculus/
+Assets/Plugins/
+Assets/Shapes/
+Assets/TextMesh Pro/
